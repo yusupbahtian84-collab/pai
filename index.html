@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Arsy Peradaban: Jejak Sang Khalifah</title>
+    <style>
+        :root {
+            --emerald: #064e3b;
+            --gold: #d4af37;
+            --cream: #fdf6e3;
+            --white: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--emerald);
+            color: var(--emerald);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        #game-container {
+            background: var(--cream);
+            width: 90%;
+            max-width: 600px;
+            padding: 30px;
+            border-radius: 15px;
+            border: 5px solid var(--gold);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            text-align: center;
+            position: relative;
+        }
+
+        h1 { color: var(--emerald); margin-bottom: 10px; font-size: 24px; }
+        .progress-bar { font-weight: bold; color: var(--gold); margin-bottom: 20px; }
+        
+        #question-box {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            min-height: 80px;
+            padding: 10px;
+            border-bottom: 2px dashed var(--gold);
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        button {
+            padding: 15px;
+            border: 2px solid var(--emerald);
+            border-radius: 8px;
+            background: var(--white);
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        button:hover { background: var(--gold); color: white; }
+        button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+        .lifelines {
+            margin-top: 25px;
+            display: flex;
+            justify-content: space-around;
+            border-top: 2px solid var(--gold);
+            padding-top: 15px;
+        }
+
+        .btn-lifeline {
+            background: var(--emerald);
+            color: var(--gold);
+            font-size: 12px;
+            padding: 8px 12px;
+        }
+
+        #feedback {
+            margin-top: 20px;
+            font-weight: bold;
+            min-height: 20px;
+        }
+
+        .hidden { display: none; }
+
+        .credit {
+            margin-top: 30px;
+            font-size: 14px;
+            color: #555;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+<div id="game-container">
+    <div id="start-screen">
+        <h1>Arsy Peradaban:<br>Jejak Sang Khalifah</h1>
+        <p>Selamat Datang, Musafir Ilmu!</p>
+        <button onclick="startGame()" style="padding: 15px 40px; font-size: 18px;">Mulai Perjalanan</button>
+        <p class="credit">Dikembangkan oleh: <strong>Bahtian</strong></p>
+    </div>
+
+    <div id="quiz-screen" class="hidden">
+        <div class="progress-bar" id="era-title">Era: Abu Bakar Ash-Shiddiq</div>
+        <div id="question-box">Memuat pertanyaan...</div>
+        
+        <div class="options-grid">
+            <button id="opt0" onclick="checkAnswer(0)"></button>
+            <button id="opt1" onclick="checkAnswer(1)"></button>
+            <button id="opt2" onclick="checkAnswer(2)"></button>
+            <button id="opt3" onclick="checkAnswer(3)"></button>
+        </div>
+
+        <div id="feedback"></div>
+
+        <div class="lifelines">
+            <button id="ll-syura" class="btn-lifeline" onclick="useSyura()">Majelis Syura (50:50)</button>
+            <button id="ll-firasat" class="btn-lifeline" onclick="useFirasat()">Firasat (Hint)</button>
+            <button id="ll-tadabbur" class="btn-lifeline" onclick="useTadabbur()">Tadabbur (Ganti)</button>
+        </div>
+    </div>
+
+    <div id="end-screen" class="hidden">
+        <h1>Maa Sha Allah!</h1>
+        <p id="final-score"></p>
+        <p>Anda kini bergelar: <br><strong id="title-rank" style="font-size: 20px; color: var(--gold);">Duta Peradaban Islam</strong></p>
+        <hr>
+        <p>Terima kasih telah belajar bersama.</p>
+        <h3>Kreator & Inovator:</h3>
+        <h2 style="color: var(--emerald);">Bahtian</h2>
+        <button onclick="location.reload()">Main Lagi</button>
+    </div>
+</div>
+
+<script>
+    const questions = [
+        {
+            era: "Abu Bakar Ash-Shiddiq",
+            q: "Siapakah nama asli dari Abu Bakar Ash-Shiddiq?",
+            options: ["Abdullah bin Abi Quhafah", "Umar bin Khattab", "Abdurrahman bin Auf", "Utsman bin Affan"],
+            correct: 0,
+            hint: "Namanya diawali dengan Abdullah."
+        },
+        {
+            era: "Umar bin Khattab",
+            q: "Gelar 'Al-Faruq' yang diberikan kepada Umar bin Khattab berarti...",
+            options: ["Sang Dermawan", "Pembeda antara Haq & Bathil", "Pedang Allah", "Pemilik Dua Cahaya"],
+            correct: 1,
+            hint: "Beliau sangat tegas dalam kebenaran."
+        },
+        {
+            era: "Utsman bin Affan",
+            q: "Apa jasa besar Utsman bin Affan yang kita rasakan hingga saat ini?",
+            options: ["Pembentukan Polisi", "Penaklukan Romawi", "Kodifikasi Mushaf Al-Qur'an", "Pembangunan Baitul Mal"],
+            correct: 2,
+            hint: "Berhubungan dengan kitab suci."
+        },
+        {
+            era: "Ali bin Abi Thalib",
+            q: "Ali bin Abi Thalib dijuluki 'Babul Ilmi', yang artinya...",
+            options: ["Pintu Ilmu", "Singa Allah", "Penjaga Wahyu", "Pemimpin Pemuda"],
+            correct: 0,
+            hint: "Gate of Knowledge."
+        }
+    ];
+
+    let currentStep = 0;
+    let score = 0;
+
+    function startGame() {
+        document.getElementById('start-screen').classList.add('hidden');
+        document.getElementById('quiz-screen').classList.remove('hidden');
+        showQuestion();
+    }
+
+    function showQuestion() {
+        const data = questions[currentStep];
+        document.getElementById('era-title').innerText = `Era: ${data.era}`;
+        document.getElementById('question-box').innerText = data.q;
+        document.getElementById('feedback').innerText = "";
+        
+        for (let i = 0; i < 4; i++) {
+            const btn = document.getElementById(`opt${i}`);
+            btn.innerText = data.options[i];
+            btn.style.display = "block";
+            btn.disabled = false;
+        }
+    }
+
+    function checkAnswer(index) {
+        if (index === questions[currentStep].correct) {
+            score += 25;
+            document.getElementById('feedback').innerText = "✅ Tepat! Pengetahuanmu luar biasa.";
+            document.getElementById('feedback').style.color = "green";
+        } else {
+            document.getElementById('feedback').innerText = "❌ Belum tepat. Tetap semangat belajar!";
+            document.getElementById('feedback').style.color = "red";
+        }
+
+        setTimeout(() => {
+            currentStep++;
+            if (currentStep < questions.length) {
+                showQuestion();
+            } else {
+                showEndScreen();
+            }
+        }, 1500);
+    }
+
+    // Lifelines
+    function useSyura() {
+        const correct = questions[currentStep].correct;
+        let hidden = 0;
+        for (let i = 0; i < 4; i++) {
+            if (i !== correct && hidden < 2) {
+                document.getElementById(`opt${i}`).style.display = "none";
+                hidden++;
+            }
+        }
+        document.getElementById('ll-syura').disabled = true;
+    }
+
+    function useFirasat() {
+        alert("Firasat: " + questions[currentStep].hint);
+        document.getElementById('ll-firasat').disabled = true;
+    }
+
+    function useTadabbur() {
+        alert("Soal dialihkan ke hikmah lain!");
+        checkAnswer(questions[currentStep].correct); // Skip as correct for demo
+        document.getElementById('ll-tadabbur').disabled = true;
+    }
+
+    function showEndScreen() {
+        document.getElementById('quiz-screen').classList.add('hidden');
+        document.getElementById('end-screen').classList.remove('hidden');
+        document.getElementById('final-score').innerText = `Skor Akhir Anda: ${score}`;
+    }
+</script>
+
+</body>
+</html>
